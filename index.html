@@ -111,6 +111,22 @@ ol.steps li p{color:var(--muted);font-size:.93rem}
 .w-gnd{stroke:var(--batt);stroke-width:2;fill:none;stroke-dasharray:4 4}
 .diagram .wl{font-family:var(--f-mono);font-size:10.5px;fill:var(--ink)}
 footer{padding-block:2rem;color:var(--muted);font-size:.85rem}
+.qbtns{display:flex;flex-wrap:wrap;gap:10px}
+.qbtn{font:600 .92rem var(--f-body);color:var(--ink);background:var(--surface);border:1.5px solid var(--ink);border-radius:8px;padding:10px 16px;cursor:pointer;display:grid;gap:1px;text-align:left}
+.qbtn small{font-weight:400;color:var(--muted);font-size:.78rem}
+.qbtn:hover{background:var(--sun-soft)}
+dialog.q{border:1px solid var(--line);border-radius:14px;padding:0;max-width:760px;width:calc(100% - 32px);max-height:88vh;background:var(--surface);color:var(--ink)}
+dialog.q::backdrop{background:rgba(10,14,20,.55)}
+.qh{position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--line);padding:16px 18px;display:flex;justify-content:space-between;gap:12px;align-items:start}
+.qh h3{font-size:1.25rem}
+.qx{font:600 1rem var(--f-body);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;flex:none}
+.qb{padding:16px 18px;display:grid;gap:14px}
+.qfacts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.qfacts div{background:var(--bg);border-radius:8px;padding:8px 10px;display:grid}
+.qfacts b{font-family:var(--f-mono);font-size:1rem}
+.qfacts span{font-size:.75rem;color:var(--muted)}
+@media (max-width:560px){.qfacts{grid-template-columns:1fr 1fr}}
+.qb ul{margin:0;padding-left:1.1rem;display:grid;gap:4px;font-size:.92rem}
 @media (prefers-reduced-motion:no-preference){.bar-anim{transition:width .6s ease}}
 </style>
 
@@ -242,6 +258,14 @@ footer{padding-block:2rem;color:var(--muted);font-size:.85rem}
 <section id="cotizaciones"><div class="wrap">
   <span class="eyebrow">6 · Comparación con las cotizaciones</span>
   <h2>Mismo precio que HEAC, mejores equipos</h2>
+  <div style="display:grid;gap:8px">
+    <span class="eyebrow">Ver cada cotización</span>
+    <div class="qbtns">
+      <button class="qbtn" type="button" data-q="qHeac">HEAC S.T. SAS<small>Cotización 140925 · 14 sep 2026</small></button>
+      <button class="qbtn" type="button" data-q="qBari">Barí Energy<small>Propuesta 5 kWp · 7 dic 2026</small></button>
+      <button class="qbtn" type="button" data-q="qPactus">Pactus Solar<small>Cotización 574 · 1 oct 2026</small></button>
+    </div>
+  </div>
   <div class="card">
     <svg id="chQuotes" class="chart" viewBox="0 0 900 250" role="img" aria-label="Precio de cada opción"></svg>
   </div>
@@ -349,6 +373,69 @@ footer{padding-block:2rem;color:var(--muted);font-size:.85rem}
   <div class="callout info"><strong>Alertas de falla</strong><p>Los 6 paneles van en una sola cadena, así que la app no muestra cada panel por separado. Una falla se nota porque la producción baja frente a otros días de sol parecidos.</p></div>
 </div></section>
 
+<dialog class="q" id="qHeac" aria-labelledby="qHeacT">
+  <div class="qh"><div><span class="eyebrow">Bogotá · Cotización 140925 · 14 sep 2026</span><h3 id="qHeacT">HEAC S.T. SAS: planta solar 3 kVA</h3></div><button class="qx" type="button" data-close>Cerrar</button></div>
+  <div class="qb">
+    <div class="qfacts"><div><b>11,3 M</b><span>Equipos, con impuestos</span></div><div><b>3,64 M</b><span>Materiales e instalación, "sin IVA"</span></div><div><b>14,9 – 15,6 M</b><span>Total según el IVA</span></div></div>
+    <div class="tbl"><table><thead><tr><th>Lo que cotizan</th><th class="num">Valor</th></tr></thead><tbody>
+      <tr><td>Planta: inversor 3 kVA / 2,4 kW, 120 V, MPPT, "on grid"; paneles 3.600 W; batería de gel 5 kWh. Sin marcas.</td><td class="num">11.300.000</td></tr>
+      <tr><td>Estructura básica de sobreponer</td><td class="num">980.000</td></tr>
+      <tr><td>Herrajes de fijación de paneles</td><td class="num">192.000</td></tr>
+      <tr><td>4 bases metálicas para baterías</td><td class="num">140.000</td></tr>
+      <tr><td>Terminales de baterías y de paneles</td><td class="num">66.000</td></tr>
+      <tr><td>Kit de breakers de protección</td><td class="num">118.000</td></tr>
+      <tr><td>Cableado de paneles (hasta 15 m), acometida (6 m) y baterías (4 m)</td><td class="num">630.000</td></tr>
+      <tr><td>2 transferencias tripolares 180 A</td><td class="num">210.000</td></tr>
+      <tr><td>Mano de obra con transporte</td><td class="num">1.300.000</td></tr>
+    </tbody></table></div>
+    <div class="two">
+      <div class="callout ok"><strong>A favor</strong><ul><li>Precio parecido a la compra directa</li><li>Incluye estructura, transferencia e instalación</li><li>Inversor de 120 V, como la casa</li></ul></div>
+      <div class="callout warn"><strong>Problemas</strong><ul><li>Batería de gel: unos 2,5 kWh útiles y 3 a 5 años de vida</li><li>Inversor de 2,4 kW, sin marca ni app con alertas</li><li>Promete 450 kWh/mes; PVGIS da unos 355 (27 % menos)</li><li>Pago del 100 % antes del despacho; oferta válida 3 días</li><li>Sin DPS ni puesta a tierra detallados</li></ul></div>
+    </div>
+    <p class="sub" style="font-size:.88rem">Garantías: paneles 5 años, inversor 15 meses, batería y mano de obra 1 año. Entrega en 15 días hábiles e instalación en 2 días. Ya les redactamos la solicitud de mejoras (litio, 5 kW, pago por hitos).</p>
+  </div>
+</dialog>
+
+<dialog class="q" id="qBari" aria-labelledby="qBariT">
+  <div class="qh"><div><span class="eyebrow">Cúcuta · Propuesta 5 kWp · 7 dic 2026</span><h3 id="qBariT">Barí Energy: sistema híbrido con venta a la red</h3></div><button class="qx" type="button" data-close>Cerrar</button></div>
+  <div class="qb">
+    <div class="qfacts"><div><b>32 M</b><span>Total</span></div><div><b>5 kWp</b><span>8 paneles de 625 W</span></div><div><b>600 kWh</b><span>Al mes que prometen</span></div></div>
+    <div class="tbl"><table><thead><tr><th>Lo que cotizan</th><th class="num">Valor</th></tr></thead><tbody>
+      <tr><td>8 paneles 625 W bifaciales Tier 1 (JA, Trina o Longi)</td><td class="num">6.338.047</td></tr>
+      <tr><td>Batería de litio 100 Ah, 5 kWh</td><td class="num">6.500.000</td></tr>
+      <tr><td>Inversor híbrido 208–240 V (varias marcas posibles)</td><td class="num">5.792.323</td></tr>
+      <tr><td>Estructura de aluminio 6005-T6</td><td class="num">1.792.906</td></tr>
+      <tr><td>Contador bidireccional</td><td class="num">1.485.818</td></tr>
+      <tr><td>Tablero auxiliar de cargas críticas</td><td class="num">2.000.000</td></tr>
+      <tr><td>Diseño eléctrico y trámite ante el operador de red</td><td class="num">1.660.768</td></tr>
+      <tr><td>Protecciones, cable solar 50 m, coraza y tornillería</td><td class="num">1.934.927</td></tr>
+      <tr><td>Ingeniería, mano de obra y demás</td><td class="num">resto hasta 32 M</td></tr>
+    </tbody></table></div>
+    <div class="two">
+      <div class="callout ok"><strong>A favor</strong><ul><li>Equipos de marca y batería de litio</li><li>Incluye el trámite para vender excedentes a Enel</li><li>Pago por partes: 30 / 20 / 30 / 20</li></ul></div>
+      <div class="callout warn"><strong>Problemas</strong><ul><li>Cuesta el doble que la compra directa</li><li>Inversor de 208–240 V; la casa es de 120 V</li><li>Promete 600 kWh/mes; PVGIS da unos 500 para 5 kWp</li><li>La marca del inversor y la batería no queda fija</li></ul></div>
+    </div>
+    <p class="sub" style="font-size:.88rem">Garantías que anuncian: 30 años de rendimiento en paneles y 15 años en inversor y estructura.</p>
+  </div>
+</dialog>
+
+<dialog class="q" id="qPactus" aria-labelledby="qPactusT">
+  <div class="qh"><div><span class="eyebrow">Villavicencio · Cotización 574 · 1 oct 2026</span><h3 id="qPactusT">Pactus Solar: sistema "of grid" 3,6 kWp</h3></div><button class="qx" type="button" data-close>Cerrar</button></div>
+  <div class="qb">
+    <div class="qfacts"><div><b>10,5 M</b><span>Total</span></div><div><b>3,6 kWp</b><span>6 paneles de 600 W</span></div><div><b>5 M</b><span>Anticipo pagado y no cumplido</span></div></div>
+    <div class="tbl"><table><thead><tr><th>Lo que cotizaron</th><th class="num">Valor</th></tr></thead><tbody>
+      <tr><td>6 paneles de 600 W (sin marca)</td><td class="num">1.860.000</td></tr>
+      <tr><td>Inversor on-grid 3 kW monofásico</td><td class="num">1.720.000</td></tr>
+      <tr><td>Batería de litio 48 V 100 Ah</td><td class="num">4.248.300</td></tr>
+      <tr><td>Breaker DC 25 A y caja de protecciones</td><td class="num">193.970</td></tr>
+      <tr><td>Cable solar 30 m, 2 conectores MC4, cable #10 y #8, tubería y coraza</td><td class="num">721.616</td></tr>
+      <tr><td>Instalación</td><td class="num">749.700</td></tr>
+      <tr><td>Administración, imprevistos y utilidad (10 %) más IVA</td><td class="num">1.039.548</td></tr>
+    </tbody></table></div>
+    <div class="callout warn"><strong>Problemas</strong><ul><li>Un inversor on-grid no maneja batería: el sistema no habría funcionado</li><li>No incluía estructura para el techo ni puesta a tierra completa</li><li>Solo 2 conectores MC4 para 6 paneles</li><li>Prometía 410 kWh/mes; PVGIS da unos 355</li><li>Se pagó un anticipo de 5 M y no cumplieron (proceso aparte)</li></ul></div>
+  </div>
+</dialog>
+
 <footer><div class="wrap">Fuentes: factura de Enel (jul–sep 2026), PVGIS v5.3 de la Comisión Europea, precios de Mercado Libre del 11-dic-2026 y las cotizaciones de HEAC, Barí y Pactus. El gráfico de un día es un ejemplo calculado, no una medición.</div></footer>
 
 <script>
@@ -357,6 +444,12 @@ const NS='http://www.w3.org/2000/svg';
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function el(svg,tag,attrs,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;svg.appendChild(e);return e;}
 const fmt=(n,d=0)=>n.toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+/* Quote dialogs */
+document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>{const d=document.getElementById(b.dataset.q);d.showModal();}));
+document.querySelectorAll('dialog.q').forEach(d=>{
+  d.querySelector('[data-close]').addEventListener('click',()=>d.close());
+  d.addEventListener('click',e=>{if(e.target===d)d.close();});});
 
 /* 1. Monthly production */
 (function(){
