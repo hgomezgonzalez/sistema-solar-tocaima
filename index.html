@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Solar Casa La Salada</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: una columna de lectura (≈960px) con bandas; cada sección = una pregunta que Hugo se hace, con su gráfico */
+:root{
+  --bg:#f6f7f9; --surface:#ffffff; --ink:#18202b; --muted:#5b6676; --line:#dde2e9;
+  --sun:#e09a12; --sun-soft:#fbeccd; --grid:#1f7a8c; --grid-soft:#d6ecf0;
+  --batt:#2f8f4e; --batt-soft:#d9efe0; --warn:#c0392b; --warn-soft:#f7dcd8; --ac:#6b4fa3;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f141b; --surface:#171e27; --ink:#e7ecf2; --muted:#9aa6b5; --line:#2a3440;
+  --sun:#f2b33d; --sun-soft:#3a2d12; --grid:#4fb3c6; --grid-soft:#123239; --batt:#5cc27e; --batt-soft:#14301e;
+  --warn:#ef7a6c; --warn-soft:#3a1c18; --ac:#a98be0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b; --surface:#171e27; --ink:#e7ecf2; --muted:#9aa6b5; --line:#2a3440;
+  --sun:#f2b33d; --sun-soft:#3a2d12; --grid:#4fb3c6; --grid-soft:#123239; --batt:#5cc27e; --batt-soft:#14301e;
+  --warn:#ef7a6c; --warn-soft:#3a1c18; --ac:#a98be0; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(2rem,5vw,3.1rem);font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(1.4rem,3vw,1.85rem);font-weight:600}
+h3{font-size:1.1rem;font-weight:600}
+p{margin:0;max-width:68ch}
+a{color:var(--grid)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.num,td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* hero */
+.hero{margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem);padding-bottom:2.25rem;
+  background:linear-gradient(160deg,var(--sun-soft),var(--bg) 70%);border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;gap:1.25rem}
+.hero p.lead{font-size:1.1rem;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:.5rem}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:2px;min-width:0}
+.kpi b{font-family:var(--f-display);font-size:1.7rem;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.85rem;color:var(--muted)}
+.kpi.sun b{color:var(--sun)} .kpi.batt b{color:var(--batt)} .kpi.grid b{color:var(--grid)}
+@media (max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}
+nav.toc a{color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--muted)}
+
+section{padding-block:2.6rem;border-bottom:1px solid var(--line)}
+section .wrap{display:grid;gap:1.1rem}
+.sub{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;min-width:0}
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font-family:var(--f-mono);font-size:11px}
+.chart .lbl{fill:var(--ink);font-family:var(--f-body);font-size:12px;font-weight:600}
+.chart .gridline{stroke:var(--line);stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.85rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+.callout{border-radius:10px;padding:14px 16px;display:grid;gap:4px}
+.callout.warn{background:var(--warn-soft)} .callout.warn strong{color:var(--warn)}
+.callout.ok{background:var(--batt-soft)} .callout.ok strong{color:var(--batt)}
+.callout.info{background:var(--grid-soft)} .callout.info strong{color:var(--grid)}
+
+/* battery gauge */
+.gauge{display:flex;height:54px;border-radius:10px;overflow:hidden;border:2px solid var(--ink)}
+.gauge div{display:flex;align-items:center;justify-content:center;text-align:center;font-size:.8rem;font-weight:600;padding:0 6px;line-height:1.2}
+.g-off{background:var(--line);color:var(--muted);flex:15}
+.g-res{background:var(--grid);color:var(--surface);flex:15}
+.g-use{background:var(--batt);color:var(--surface);flex:70}
+.gauge-scale{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.75rem;color:var(--muted);position:relative;height:1.2em}
+.gauge-scale span{position:absolute;transform:translateX(-50%)}
+
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--bg)}
+td.num,th.num{text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tr.total td{font-weight:700;background:var(--sun-soft)}
+.pill{display:inline-block;font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.p-ok{background:var(--batt-soft);color:var(--batt)} .p-bad{background:var(--warn-soft);color:var(--warn)} .p-mid{background:var(--sun-soft);color:var(--ink)}
+.cat{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+
+/* steps */
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:12px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+ol.steps li::before{content:counter(s);font-family:var(--f-display);font-weight:700;font-size:1.2rem;width:40px;height:40px;border-radius:50%;
+  display:grid;place-items:center;background:var(--sun);color:var(--surface)}
+ol.steps li div{min-width:0;display:grid;gap:2px}
+ol.steps li p{color:var(--muted);font-size:.93rem}
+.diagram{overflow-x:auto}
+.diagram svg{min-width:760px}
+.diagram .box{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.diagram .t{fill:var(--ink);font-family:var(--f-body);font-size:13px;font-weight:600}
+.diagram .s{fill:var(--muted);font-family:var(--f-mono);font-size:10.5px}
+.w-dc{stroke:var(--sun);stroke-width:3.5;fill:none}
+.w-bat{stroke:var(--batt);stroke-width:3.5;fill:none}
+.w-grid{stroke:var(--grid);stroke-width:3;fill:none}
+.w-out{stroke:var(--ac);stroke-width:3;fill:none}
+.w-gnd{stroke:var(--batt);stroke-width:2;fill:none;stroke-dasharray:4 4}
+.diagram .wl{font-family:var(--f-mono);font-size:10.5px;fill:var(--ink)}
+footer{padding-block:2rem;color:var(--muted);font-size:.85rem}
+@media (prefers-reduced-motion:no-preference){.bar-anim{transition:width .6s ease}}
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Casa de mamá · Vereda La Salada, Tocaima · 11 dic 2026</span>
+    <h1>Energía solar con batería, comprada e instalada por nosotros</h1>
+    <p class="lead">6 paneles en el techo de Eternit, una batería de litio y un inversor de 5 kW. La casa usa el sol y la batería hasta el 30 %; después pasa sola a Enel, y lo que queda en la batería es respaldo para los apagones.</p>
+    <div class="kpis">
+      <div class="kpi sun"><b>3,9 kWp</b><span>6 paneles de 650 W</span></div>
+      <div class="kpi batt"><b>5,12 kWh</b><span>Batería LiFePO4 (3,6 kWh de uso diario)</span></div>
+      <div class="kpi grid"><b>12,8 kWh</b><span>Producción promedio al día<br>(la casa usa 7,5)</span></div>
+      <div class="kpi"><b>≈ $15 M</b><span>Todo incluido, con mano de obra</span></div>
+    </div>
+    <nav class="toc" aria-label="Contenido">
+      <a href="#consumo">Consumo</a><a href="#produccion">Producción</a><a href="#dia">Un día</a><a href="#bateria">Batería</a>
+      <a href="#conexion">Conexión</a><a href="#cotizaciones">Cotizaciones</a><a href="#retorno">Retorno</a><a href="#compras">Compras</a>
+      <a href="#instalacion">Instalación</a><a href="#config">Configuración</a>
+    </nav>
+  </div>
+</header>
+
+<section id="consumo"><div class="wrap">
+  <span class="eyebrow">1 · Lo que dice la factura de Enel</span>
+  <h2>La casa gasta 7,5 kWh al día</h2>
+  <p class="sub">Factura de julio a septiembre de 2026: 449 kWh en 60 días. Estrato 2, con subsidio del 40,93 %. El kWh cuesta $863,6.</p>
+  <div class="kpis">
+    <div class="kpi"><b>449 kWh</b><span>en 60 días</span></div>
+    <div class="kpi"><b>$265.460</b><span>de energía por bimestre</span></div>
+    <div class="kpi"><b>21 – 25</b><span>cortes de luz por periodo (FIU)</span></div>
+    <div class="kpi"><b>15 – 18 h</b><span>sin luz por periodo (DIU)</span></div>
+  </div>
+  <div class="callout info"><strong>Por qué la batería sí vale la pena</strong><p>Con más de 20 cortes por periodo, la reserva de la batería mantiene la nevera y las luces encendidas sin que nadie haga nada.</p></div>
+</div></section>
+
+<section id="produccion"><div class="wrap">
+  <span class="eyebrow">2 · Producción mes a mes (PVGIS)</span>
+  <h2>Hasta en el peor mes sobra energía</h2>
+  <p class="sub">Simulación de la Comisión Europea (PVGIS) para Tocaima con 3,9 kWp, 10° de inclinación y 14 % de pérdidas, calor incluido. Mayo y junio son los meses más flojos; aun así producen unos 320 kWh, y la casa necesita unos 250.</p>
+  <div class="card">
+    <svg id="chMonth" class="chart" viewBox="0 0 900 340" role="img" aria-label="Producción mensual frente a consumo"></svg>
+    <div class="legend"><span><i style="background:var(--sun)"></i>Producción mensual (kWh)</span><span><i style="background:var(--grid)"></i>Consumo de la casa: 225 kWh</span><span><i style="background:var(--warn)"></i>Consumo + 10 % de pérdidas en la batería: 248 kWh</span></div>
+  </div>
+  <p class="sub">La orientación del techo casi no cambia nada: entre 3,20 y 3,29 kWh por kWp al día hacia cualquier lado. Los paneles se pueden poner en la cara del techo que sea más cómoda.</p>
+</div></section>
+
+<section id="dia"><div class="wrap">
+  <span class="eyebrow">3 · Un día normal, hora por hora</span>
+  <h2>De día carga, de noche descarga</h2>
+  <p class="sub">Ejemplo ilustrativo de un día promedio (12,8 kWh de sol, 7,5 kWh de consumo), calculado con la regla SBU: sol primero, luego batería, y Enel cuando la batería baja al 30 %.</p>
+  <div class="card" style="display:grid;gap:10px">
+    <h3>Potencia (kW)</h3>
+    <svg id="chDayP" class="chart" viewBox="0 0 900 230" role="img" aria-label="Producción solar y consumo por hora"></svg>
+    <div class="legend"><span><i style="background:var(--sun)"></i>Paneles</span><span><i style="background:var(--ink)"></i>Consumo de la casa</span><span><i style="background:var(--grid)"></i>Tomado de Enel</span></div>
+    <h3>Carga de la batería (%)</h3>
+    <svg id="chDayS" class="chart" viewBox="0 0 900 200" role="img" aria-label="Estado de carga de la batería por hora"></svg>
+    <p id="daySummary" class="sub"></p>
+  </div>
+</div></section>
+
+<section id="bateria"><div class="wrap">
+  <span class="eyebrow">4 · Cómo se reparte la batería</span>
+  <h2>5,12 kWh: uso diario y reserva para apagones</h2>
+  <div class="card" style="display:grid;gap:8px">
+    <div class="gauge" role="img" aria-label="Batería dividida en tramos">
+      <div class="g-off">Corte</div>
+      <div class="g-res">Reserva apagones ≈ 0,8 kWh</div>
+      <div class="g-use">Uso diario: 3,6 kWh (100 % → 30 %)</div>
+    </div>
+    <div class="gauge-scale"><span style="left:0;transform:none">0 %</span><span style="left:15%">15 %</span><span style="left:30%">30 %</span><span style="left:100%;transform:translateX(-100%)">100 %</span></div>
+  </div>
+  <div class="two">
+    <div class="callout ok"><strong>100 % → 30 %</strong><p>La casa funciona con la batería por la noche. La noche gasta entre 3 y 3,7 kWh, y este tramo da 3,6.</p></div>
+    <div class="callout info"><strong>30 % → 15 %</strong><p>El inversor pasa a Enel. Si se va la luz en ese momento, esta reserva sostiene la casa varias horas.</p></div>
+  </div>
+  <div class="callout warn"><strong>El corte al 30 % exacto depende de la batería</strong><p>El inversor Felicity solo lee el porcentaje real con una batería Felicity (FLA48100). Con la Green Point el corte se programa por voltaje (unos 50,4 – 51,0 V) y es aproximado. Por eso hay que preguntar primero a MUNDO TECNOLOGICO si tienen la FLA48100.</p></div>
+</div></section>
+
+<section id="conexion"><div class="wrap">
+  <span class="eyebrow">5 · Diagrama de conexión</span>
+  <h2>Cómo queda conectado todo</h2>
+  <p class="sub">Inversor y batería van en el primer piso, junto al tablero, en un lugar con sombra. El cable de 10 m entre contador y tablero no se toca.</p>
+  <div class="card diagram">
+    <svg viewBox="0 0 920 440" class="chart" role="img" aria-label="Diagrama unifilar del sistema">
+      <!-- wires -->
+      <path class="w-dc" d="M125 100 V160"/>
+      <path class="w-dc" d="M210 195 H335"/>
+      <path class="w-bat" d="M210 340 H270 V245 H335"/>
+      <path class="w-grid" d="M770 82 V112"/>
+      <path class="w-grid" d="M680 134 H610 V180 H535"/>
+      <path class="w-out" d="M535 240 H610 V268 H680"/>
+      <path class="w-grid" d="M860 52 H895 V268 H860" stroke-dasharray="7 5"/>
+      <path class="w-out" d="M770 298 V340"/>
+      <path class="w-gnd" d="M435 272 V385"/>
+      <!-- ground symbol -->
+      <g stroke="currentColor" style="stroke:var(--batt)" stroke-width="2"><line x1="415" y1="385" x2="455" y2="385"/><line x1="422" y1="392" x2="448" y2="392"/><line x1="429" y1="399" x2="441" y2="399"/></g>
+      <!-- boxes -->
+      <rect class="box" x="40" y="30" width="170" height="70" rx="8" style="stroke:var(--sun)"/>
+      <text class="t" x="52" y="55">6 paneles × 650 W</text><text class="s" x="52" y="73">Techo 2.º piso · 3,9 kWp</text><text class="s" x="52" y="88">1 cadena · ≈225 V / 275 V Voc</text>
+      <rect class="box" x="40" y="160" width="170" height="70" rx="8"/>
+      <text class="t" x="52" y="185">Caja DC</text><text class="s" x="52" y="203">breaker + fusible</text><text class="s" x="52" y="218">+ DPS 500 V</text>
+      <rect class="box" x="40" y="305" width="170" height="72" rx="8" style="stroke:var(--batt)"/>
+      <text class="t" x="52" y="330">Batería LiFePO4</text><text class="s" x="52" y="348">51,2 V · 100 Ah</text><text class="s" x="52" y="363">5,12 kWh</text>
+      <rect class="box" x="335" y="150" width="200" height="122" rx="10" style="stroke-width:2.5"/>
+      <text class="t" x="350" y="178" style="font-size:15px">Inversor híbrido</text><text class="s" x="350" y="197">Felicity IVEM5048-LV</text><text class="s" x="350" y="213">5 kW · 120 V · MPPT</text><text class="s" x="350" y="229">Prioridad SBU</text>
+      <rect x="350" y="242" width="80" height="20" rx="10" style="fill:var(--grid-soft)"/><text class="s" x="360" y="256" style="fill:var(--grid)">Wi-Fi → app</text>
+      <rect class="box" x="680" y="22" width="180" height="60" rx="8" style="stroke:var(--grid)"/>
+      <text class="t" x="692" y="47">Enel → contador</text><text class="s" x="692" y="66">120 V · 1.er piso</text>
+      <rect class="box" x="680" y="112" width="180" height="44" rx="8"/>
+      <text class="t" x="692" y="139">Breaker 40 A (entrada)</text>
+      <rect class="box" x="680" y="238" width="180" height="60" rx="8" style="stroke:var(--ac)"/>
+      <text class="t" x="692" y="262">Selector bypass 1-0-2</text><text class="s" x="692" y="281">1 = inversor · 2 = Enel</text>
+      <rect class="box" x="680" y="340" width="180" height="60" rx="8"/>
+      <text class="t" x="692" y="365">Tablero actual (FEM)</text><text class="s" x="692" y="384">4 circuitos · no cambia</text>
+      <!-- wire labels -->
+      <text class="wl" x="216" y="187">DC solar</text>
+      <text class="wl" x="222" y="332">Breaker DC 125 A</text>
+      <text class="wl" x="545" y="172">AC IN</text>
+      <text class="wl" x="545" y="232">AC OUT</text>
+      <text class="wl" x="545" y="290">breaker 40 A + DPS</text>
+      <text class="wl" x="802" y="226" text-anchor="end">red directa</text>
+      <text class="wl" x="450" y="350">Varilla copperweld</text><text class="wl" x="450" y="364">5/8" × 2,4 m</text>
+    </svg>
+  </div>
+  <div class="legend"><span><i style="background:var(--sun)"></i>Corriente DC de los paneles</span><span><i style="background:var(--batt)"></i>Batería y tierra</span><span><i style="background:var(--grid)"></i>Red de Enel</span><span><i style="background:var(--ac)"></i>Salida hacia la casa</span></div>
+  <div class="callout info"><strong>El selector bypass</strong><p>En la posición 1 la casa recibe energía del inversor. En la 2 recibe Enel directo: sirve para hacer mantenimiento o si el inversor falla, sin quedarse sin luz.</p></div>
+</div></section>
+
+<section id="cotizaciones"><div class="wrap">
+  <span class="eyebrow">6 · Comparación con las cotizaciones</span>
+  <h2>Mismo precio que HEAC, mejores equipos</h2>
+  <div class="card">
+    <svg id="chQuotes" class="chart" viewBox="0 0 900 250" role="img" aria-label="Precio de cada opción"></svg>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Compra directa</th><th>HEAC (140925)</th><th>Barí Energy</th><th>Pactus</th></tr></thead>
+    <tbody>
+      <tr><td>Precio</td><td class="num">≈ 15,0 M</td><td class="num">14,9 – 15,6 M</td><td class="num">32 M</td><td class="num">10,5 M</td></tr>
+      <tr><td>Batería</td><td><span class="pill p-ok">Litio 5,12 kWh</span></td><td><span class="pill p-bad">Gel 5 kWh</span> unos 2,5 útiles</td><td><span class="pill p-ok">Litio 5 kWh</span></td><td><span class="pill p-mid">48 V 100 Ah</span></td></tr>
+      <tr><td>Vida de la batería</td><td>10 – 15 años</td><td>3 – 5 años</td><td>10 – 15 años</td><td>—</td></tr>
+      <tr><td>Inversor</td><td><span class="pill p-ok">5 kW híbrido</span></td><td><span class="pill p-bad">2,4 kW</span> sin marca</td><td><span class="pill p-ok">Híbrido</span> 208–240 V</td><td><span class="pill p-bad">On-grid</span> no maneja batería</td></tr>
+      <tr><td>App y alertas</td><td><span class="pill p-ok">Wi-Fi</span></td><td><span class="pill p-mid">No dice</span></td><td><span class="pill p-ok">Sí</span></td><td><span class="pill p-mid">No dice</span></td></tr>
+      <tr><td>Paneles</td><td>6 × 650 W Znshine</td><td>3.600 W sin marca</td><td>8 × 625 W</td><td>6 × 600 W</td></tr>
+      <tr><td>Estructura para Eternit</td><td><span class="pill p-ok">Incluida</span></td><td><span class="pill p-mid">Sin detalle</span></td><td><span class="pill p-ok">Incluida</span></td><td><span class="pill p-bad">No incluida</span></td></tr>
+      <tr><td>Forma de pago</td><td><span class="pill p-ok">Compra protegida</span></td><td><span class="pill p-bad">100 % anticipado</span></td><td><span class="pill p-mid">30/20/30/20</span></td><td><span class="pill p-bad">Anticipo perdido</span></td></tr>
+      <tr><td>Producción que promete</td><td>≈ 385 kWh/mes (PVGIS)</td><td><span class="pill p-bad">450 kWh/mes</span> inflado 27 %</td><td>—</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+  <div class="two">
+    <div class="card" style="display:grid;gap:8px">
+      <h3>Costo en 10 años</h3>
+      <svg id="ch10y" class="chart" viewBox="0 0 440 150" role="img" aria-label="Costo a diez años"></svg>
+      <p class="sub" style="font-size:.88rem">La batería de gel de HEAC habría que cambiarla 2 veces en 10 años.</p>
+    </div>
+    <div class="callout info" style="align-content:start"><strong>Solicitud a HEAC redactada, sin enviar</strong><p>Les pide cotizar con batería de litio, inversor de 5 kW con app, paneles con marca, estructura y protecciones, y pago por hitos (30 / 50 / 20). Archivo: <span class="num" style="font-size:.85rem">solicitud-mejoras-HEAC.md</span>. Antes de pagarles nada, revisar el NIT 901.744.882-0 en el RUES.</p></div>
+  </div>
+</div></section>
+
+<section id="retorno"><div class="wrap">
+  <span class="eyebrow">7 · Cuándo se paga solo</span>
+  <h2>Entre 8 y 10 años de ahorro</h2>
+  <p class="sub">Ahorro de unos $122.500 al mes en la factura. Con la tarifa de hoy se recupera en unos 10 años; si la tarifa sube 5 % al año, en unos 8. La batería de litio dura 10 a 15 años y los paneles 25 o más.</p>
+  <div class="card">
+    <svg id="chPay" class="chart" viewBox="0 0 900 300" role="img" aria-label="Ahorro acumulado frente a inversión"></svg>
+    <div class="legend"><span><i style="background:var(--batt)"></i>Ahorro con tarifa actual</span><span><i style="background:var(--sun)"></i>Ahorro si la tarifa sube 5 % al año</span><span><i style="background:var(--warn)"></i>Inversión: $15 M</span></div>
+  </div>
+</div></section>
+
+<section id="compras"><div class="wrap">
+  <span class="eyebrow">8 · Lista de compras</span>
+  <h2>En qué se van los $15 millones</h2>
+  <div class="card" style="display:grid;gap:12px">
+    <svg id="chSplit" class="chart" viewBox="0 0 900 70" role="img" aria-label="Reparto del presupuesto"></svg>
+    <div id="splitLegend" class="legend"></div>
+  </div>
+  <p class="sub">Precios de Mercado Libre del 11 de diciembre de 2026. Revisarlos otra vez antes de pagar, y comprar solo a vendedores MercadoLíder con compra protegida.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">Subtotal</th><th>Enlace</th></tr></thead>
+    <tbody id="shop"></tbody>
+  </table></div>
+  <div class="two">
+    <div class="tbl"><table>
+      <thead><tr><th>Ferretería en Tocaima o Girardot</th><th class="num">Aprox.</th></tr></thead>
+      <tbody>
+        <tr><td>Varilla copperweld 5/8" × 2,4 m con grapa</td><td class="num">80.000</td></tr>
+        <tr><td>Cable de cobre desnudo #8, 10 m</td><td class="num">90.000</td></tr>
+        <tr><td>Cable THHN #8, 15 m</td><td class="num">105.000</td></tr>
+        <tr><td>Tubo EMT 3/4", coraza, curvas, caja de paso</td><td class="num">150.000</td></tr>
+        <tr class="total"><td>Subtotal</td><td class="num">425.000</td></tr>
+      </tbody></table></div>
+    <div class="tbl"><table>
+      <thead><tr><th>Mano de obra</th><th class="num">Aprox.</th></tr></thead>
+      <tbody>
+        <tr><td>Maestro con experiencia en techos (estructura y paneles)</td><td class="num">300 – 500 mil</td></tr>
+        <tr><td>Electricista para revisar conexión y tierra</td><td class="num">200 – 300 mil</td></tr>
+        <tr class="total"><td>Total del proyecto</td><td class="num">14,8 – 15,1 M</td></tr>
+      </tbody></table></div>
+  </div>
+</div></section>
+
+<section id="instalacion"><div class="wrap">
+  <span class="eyebrow">9 · Orden de trabajo</span>
+  <h2>De la compra al sistema funcionando</h2>
+  <ol class="steps">
+    <li><div><h3>Preguntar antes de pagar</h3><p>MUNDO TECNOLOGICO: ¿tienen la batería Felicity FLA48100? y ficha del inversor (corriente máxima de paneles, el Isc es ≈18 A). ELECTROSOLARCOLOMBIA: estructura para 6 paneles, si trae tornillos y envío a Tocaima. Green Point: temperatura de operación.</p></div></li>
+    <li><div><h3>Medir en la casa</h3><p>Largo del cable desde el techo hasta el tablero (si pasa de 18 m, comprar un segundo paquete) y si las correas del techo son de madera o de metal.</p></div></li>
+    <li><div><h3>Comprar y recibir</h3><p>Revisar cada panel delante del transportador. Guardar facturas y fichas técnicas.</p></div></li>
+    <li><div><h3>Montar la estructura en el techo</h3><p>Tornillo de doble rosca en la cresta de la teja, sobre la correa, con arandela y Sikaflex. Mínimo 2 anclajes por correa en cada riel.</p></div></li>
+    <li><div><h3>Puesta a tierra</h3><p>Clavar la varilla copperweld y unir estructura, inversor y tablero con cable #8 desnudo.</p></div></li>
+    <li><div><h3>Instalar inversor, batería y protecciones</h3><p>En el primer piso, junto al tablero, a la sombra y ventilado. Breaker DC de 125 A entre batería e inversor.</p></div></li>
+    <li><div><h3>Conectar AC y bypass</h3><p>Enel → breaker 40 A → inversor → breaker 40 A + DPS → selector bypass → tablero actual. Esta parte la revisa el electricista.</p></div></li>
+    <li><div><h3>Conectar los paneles al final</h3><p>Medir con la pinza el voltaje de la cadena (≈ 225 – 275 V) con el breaker DC abierto antes de cerrarlo.</p></div></li>
+    <li><div><h3>Configurar y probar</h3><p>Programar el inversor con la tabla de abajo, instalar la app y simular un corte bajando el breaker de entrada.</p></div></li>
+  </ol>
+  <div class="two">
+    <div class="callout warn"><strong>Asbesto en la teja</strong><p>Si la teja es anterior a 2019 puede tener asbesto. Perforar con la teja mojada, usar mascarilla P100 y nunca cortarla ni lijarla.</p></div>
+    <div class="callout warn"><strong>Altura y peso</strong><p>6 m de altura y 33 kg por panel. La teja no aguanta a una persona entre correas: tablones, arnés, línea de vida y nunca trabajar solo.</p></div>
+  </div>
+</div></section>
+
+<section id="config"><div class="wrap">
+  <span class="eyebrow">10 · Configuración del inversor</span>
+  <h2>Los valores que hay que programar</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Parámetro</th><th>Valor</th><th>Para qué</th></tr></thead>
+    <tbody>
+      <tr><td>Prioridad de salida</td><td class="num">SBU</td><td>Sol primero, luego batería, luego Enel</td></tr>
+      <tr><td>Volver a la red</td><td class="num">30 %</td><td>Sin comunicación con la batería: por voltaje, 50,4 – 51,0 V</td></tr>
+      <tr><td>Volver a la batería</td><td class="num">80 – 100 %</td><td>Que no cambie de fuente a cada rato</td></tr>
+      <tr><td>Corte por batería baja</td><td class="num">10 – 15 %</td><td>Deja la reserva para apagones</td></tr>
+      <tr><td>Carga de la batería</td><td class="num">Solo sol</td><td>Que Enel no cargue la batería</td></tr>
+      <tr><td>Modo de entrada AC</td><td class="num">UPS</td><td>El cambio tarda ≈10 ms y nada se apaga</td></tr>
+      <tr><td>Monitoreo</td><td class="num">App Felicity</td><td>Alertas push confiables: SolarAssistant (+ $0,5 – 0,7 M)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout info"><strong>Alertas de falla</strong><p>Los 6 paneles van en una sola cadena, así que la app no muestra cada panel por separado. Una falla se nota porque la producción baja frente a otros días de sol parecidos.</p></div>
+</div></section>
+
+<footer><div class="wrap">Fuentes: factura de Enel (jul–sep 2026), PVGIS v5.3 de la Comisión Europea, precios de Mercado Libre del 11-dic-2026 y las cotizaciones de HEAC, Barí y Pactus. El gráfico de un día es un ejemplo calculado, no una medición.</div></footer>
+
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg';
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function el(svg,tag,attrs,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;svg.appendChild(e);return e;}
+const fmt=(n,d=0)=>n.toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+/* 1. Monthly production */
+(function(){
+  const s=document.getElementById('chMonth');
+  const m=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const v=[454.1,413.0,399.7,338.3,327.6,320.1,357.0,410.4,439.5,403.8,380.2,434.2];
+  const L=50,R=880,T=20,B=300,max=500,y=x=>B-(x/max)*(B-T);
+  for(let g=0;g<=500;g+=100){el(s,'line',{x1:L,x2:R,y1:y(g),y2:y(g),class:'gridline'});el(s,'text',{x:L-8,y:y(g)+4,'text-anchor':'end'},g);}
+  const bw=(R-L)/12;
+  v.forEach((d,i)=>{const x=L+i*bw+bw*.18;
+    el(s,'rect',{x,y:y(d),width:bw*.64,height:B-y(d),rx:3,style:'fill:var(--sun)'});
+    el(s,'text',{x:x+bw*.32,y:y(d)-6,'text-anchor':'middle'},Math.round(d));
+    el(s,'text',{x:x+bw*.32,y:B+18,'text-anchor':'middle'},m[i]);});
+  el(s,'line',{x1:L,x2:R,y1:y(224.5),y2:y(224.5),style:'stroke:var(--grid);stroke-width:2.5'});
+  el(s,'line',{x1:L,x2:R,y1:y(247),y2:y(247),style:'stroke:var(--warn);stroke-width:2;stroke-dasharray:6 5'});
+})();
+
+/* 2. Daily simulation (illustrative) */
+(function(){
+  const cap=5.12, minSoc=0.30, eff=0.95;
+  let sol=[],load=[];
+  for(let h=0;h<24;h++){sol.push(h>=6&&h<18?Math.sin(Math.PI*(h-6+0.5)/12):0);}
+  const sS=sol.reduce((a,b)=>a+b,0); sol=sol.map(x=>x*12.82/sS);
+  const lp=[.18,.18,.18,.18,.18,.18,.35,.35,.3,.3,.3,.3,.3,.3,.3,.3,.3,.3,.55,.55,.55,.55,.25,.25];
+  const sL=lp.reduce((a,b)=>a+b,0); load=lp.map(x=>x*7.5/sL);
+  let soc=0.6, out;
+  for(let day=0;day<4;day++){
+    out={soc:[],grid:[]};
+    for(let h=0;h<24;h++){
+      out.soc.push(soc);
+      let net=sol[h]-load[h], grid=0;
+      if(net>=0){soc=Math.min(1,soc+net*eff/cap);}
+      else{const need=-net, avail=Math.max(0,(soc-minSoc)*cap)*eff, use=Math.min(need,avail);
+        soc-=use/eff/cap; grid=need-use;}
+      out.grid.push(grid);
+    }
+  }
+  out.soc.push(soc);
+  const gridTot=out.grid.reduce((a,b)=>a+b,0);
+  // power chart
+  const s=document.getElementById('chDayP'), L=50,R=880,T=12,B=200,max=2,
+    x=h=>L+(h/24)*(R-L), y=v=>B-(v/max)*(B-T);
+  for(let g=0;g<=2;g+=.5){el(s,'line',{x1:L,x2:R,y1:y(g),y2:y(g),class:'gridline'});el(s,'text',{x:L-8,y:y(g)+4,'text-anchor':'end'},fmt(g,1));}
+  for(let h=0;h<=24;h+=3)el(s,'text',{x:x(h),y:B+18,'text-anchor':'middle'},h+':00');
+  let d='M'+x(0)+' '+y(0);
+  sol.forEach((v,h)=>{d+=' L'+x(h)+' '+y(v)+' L'+x(h+1)+' '+y(v);});
+  d+=' L'+x(24)+' '+y(0)+' Z';
+  el(s,'path',{d,style:'fill:var(--sun);opacity:.55'});
+  out.grid.forEach((g,h)=>{if(g>0.001)el(s,'rect',{x:x(h)+1,y:y(g),width:x(1)-x(0)-2,height:B-y(g),style:'fill:var(--grid)'});});
+  let dl='';
+  load.forEach((v,h)=>{dl+=(h?' L':'M')+x(h)+' '+y(v)+' L'+x(h+1)+' '+y(v);});
+  el(s,'path',{d:dl,style:'fill:none;stroke:var(--ink);stroke-width:2.5'});
+  // SOC chart
+  const s2=document.getElementById('chDayS'), T2=10,B2=170, y2=v=>B2-v*(B2-T2);
+  [0,.3,.5,1].forEach(g=>{el(s2,'line',{x1:L,x2:R,y1:y2(g),y2:y2(g),class:'gridline'});el(s2,'text',{x:L-8,y:y2(g)+4,'text-anchor':'end'},Math.round(g*100)+'%');});
+  el(s2,'line',{x1:L,x2:R,y1:y2(.3),y2:y2(.3),style:'stroke:var(--grid);stroke-width:1.5;stroke-dasharray:6 4'});
+  el(s2,'text',{x:R,y:y2(.3)-6,'text-anchor':'end',style:'fill:var(--grid)'},'30 % → pasa a Enel');
+  el(s2,'rect',{x:L,y:y2(.3),width:R-L,height:y2(0)-y2(.3),style:'fill:var(--grid-soft);opacity:.6'});
+  el(s2,'text',{x:L+8,y:y2(.12),style:'fill:var(--grid)'},'reserva para apagones');
+  for(let h=0;h<=24;h+=3)el(s2,'text',{x:x(h),y:B2+18,'text-anchor':'middle'},h+':00');
+  let ds='',da='M'+x(0)+' '+y2(0);
+  out.soc.forEach((v,h)=>{ds+=(h?' L':'M')+x(h)+' '+y2(v); da+=' L'+x(h)+' '+y2(v);});
+  da+=' L'+x(24)+' '+y2(0)+' Z';
+  el(s2,'path',{d:da,style:'fill:var(--batt);opacity:.15'});
+  el(s2,'path',{d:ds,style:'fill:none;stroke:var(--batt);stroke-width:3'});
+  document.getElementById('daySummary').textContent=
+    'En este ejemplo la batería se llena hacia el mediodía, aguanta la noche y toma de Enel solo unos '+fmt(gridTot,1)+
+    ' kWh al amanecer (alrededor del '+Math.round(gridTot/7.5*100)+' % del consumo del día). El resto de la energía sale del sol.';
+})();
+
+/* 3. Quotes bar */
+(function(){
+  const s=document.getElementById('chQuotes');
+  const d=[['Barí Energy',32,32,'var(--muted)','Incluye trámite para vender a la red'],
+           ['HEAC',14.9,15.6,'var(--warn)','Batería de gel, inversor 2,4 kW'],
+           ['Compra directa',14.8,15.1,'var(--batt)','Litio + inversor 5 kW con app'],
+           ['Pactus',10.5,10.5,'var(--muted)','Inversor equivocado, sin estructura']];
+  const L=140,R=860,max=35,x=v=>L+(v/max)*(R-L),bh=34,gap=22;
+  [0,10,20,30].forEach(g=>{el(s,'line',{x1:x(g),x2:x(g),y1:5,y2:225,class:'gridline'});el(s,'text',{x:x(g),y:242,'text-anchor':'middle'},g+' M');});
+  d.forEach((r,i)=>{const yy=10+i*(bh+gap);
+    el(s,'text',{x:L-10,y:yy+bh/2+4,'text-anchor':'end',class:'lbl'},r[0]);
+    el(s,'rect',{x:L,y:yy,width:x(r[1])-L,height:bh,rx:4,style:'fill:'+r[3]+';opacity:.85'});
+    if(r[2]>r[1])el(s,'rect',{x:x(r[1]),y:yy,width:x(r[2])-x(r[1]),height:bh,style:'fill:'+r[3]+';opacity:.4'});
+    const lab=(r[1]===r[2]?fmt(r[1],1):fmt(r[1],1)+' – '+fmt(r[2],1))+' M · '+r[4];
+    const tx=x(r[2])+8, inside=tx>R-300;
+    el(s,'text',{x:inside?x(r[1])-8:tx,y:yy+bh/2+4,'text-anchor':inside?'end':'start',style:inside?'fill:var(--surface);font-weight:600':'fill:var(--ink)'},lab);
+  });
+})();
+
+/* 4. 10-year cost */
+(function(){
+  const s=document.getElementById('ch10y');
+  const d=[['Compra directa',15,15,'var(--batt)'],['HEAC',21,23,'var(--warn)']];
+  const L=120,R=420,max=25,x=v=>L+(v/max)*(R-L);
+  d.forEach((r,i)=>{const yy=14+i*58;
+    el(s,'text',{x:L-10,y:yy+22,'text-anchor':'end',class:'lbl'},r[0]);
+    el(s,'rect',{x:L,y:yy,width:x(r[1])-L,height:34,rx:4,style:'fill:'+r[3]});
+    if(r[2]>r[1])el(s,'rect',{x:x(r[1]),y:yy,width:x(r[2])-x(r[1]),height:34,style:'fill:'+r[3]+';opacity:.4'});
+    el(s,'text',{x:x(r[1])-8,y:yy+22,'text-anchor':'end',style:'fill:var(--surface);font-weight:600'},r[1]===r[2]?'≈ '+r[1]+' M':r[1]+' – '+r[2]+' M');
+  });
+})();
+
+/* 5. Payback */
+(function(){
+  const s=document.getElementById('chPay'), L=60,R=880,T=15,B=260,maxY=30,maxX=15,
+    x=v=>L+(v/maxX)*(R-L), y=v=>B-(v/maxY)*(B-T), yearly=0.1225*12;
+  [0,5,10,15,20,25,30].forEach(g=>{el(s,'line',{x1:L,x2:R,y1:y(g),y2:y(g),class:'gridline'});el(s,'text',{x:L-8,y:y(g)+4,'text-anchor':'end'},g+' M');});
+  for(let t=0;t<=15;t+=3)el(s,'text',{x:x(t),y:B+18,'text-anchor':'middle'},'año '+t);
+  el(s,'line',{x1:L,x2:R,y1:y(15),y2:y(15),style:'stroke:var(--warn);stroke-width:2;stroke-dasharray:7 5'});
+  let a='',b='';
+  for(let t=0;t<=15;t+=0.25){a+=(t?' L':'M')+x(t)+' '+y(yearly*t);
+    const c=yearly*((Math.pow(1.05,t)-1)/Math.log(1.05)); b+=(t?' L':'M')+x(t)+' '+y(Math.min(c,maxY));}
+  el(s,'path',{d:a,style:'fill:none;stroke:var(--batt);stroke-width:3'});
+  el(s,'path',{d:b,style:'fill:none;stroke:var(--sun);stroke-width:3'});
+  const t1=15/yearly, t2=Math.log(1+15*Math.log(1.05)/yearly)/Math.log(1.05);
+  [[t1,'var(--batt)'],[t2,'var(--sun)']].forEach(([t,c])=>{el(s,'circle',{cx:x(t),cy:y(15),r:6,style:'fill:'+c+';stroke:var(--surface);stroke-width:2'});
+    el(s,'text',{x:x(t),y:y(15)+(c.includes('batt')?24:-12),'text-anchor':'middle',style:'fill:var(--ink);font-weight:600'},fmt(t,1)+' años');});
+})();
+
+/* 6. Shopping list + split */
+(function(){
+  const items=[
+   ['Equipos','Panel Znshine 650 W bifacial (LUXURYSOLARANTIOQUIA)',6,3167400,'https://www.mercadolibre.com.co/up/MCOU4477073325'],
+   ['Equipos','Inversor Felicity IVEM5048-LV 5 kW 120 V Wi-Fi (vendedor MUNDO TECNOLOGICO)',1,2620000,'https://www.mercadolibre.com.co/p/MCO48088912/s'],
+   ['Equipos','Batería Green Point LiFePO4 51,2 V 100 Ah (o Felicity FLA48100)',1,5031000,'https://www.mercadolibre.com.co/p/MCO2056382189/s'],
+   ['Estructura','Kit de estructura Soen (pedir versión 6 paneles)',1,1150000,'https://www.mercadolibre.com.co/up/MCOU3992955382'],
+   ['Estructura','Tornillo doble rosca M10 × 20 cm, kit × 5 (si el kit no los trae)',4,371816,'https://www.mercadolibre.com.co/p/MCO2133347894'],
+   ['Protecciones','Caja de protecciones DC 500 V (fusible, breaker, DPS)',1,208614,'https://www.mercadolibre.com.co/p/MCO2022598305'],
+   ['Protecciones','Breaker DC 2 polos 125 A (batería)',1,79999,'https://www.mercadolibre.com.co/up/MCOU3496126892'],
+   ['Protecciones','Cable solar 6 mm², 20 m rojo + 20 m negro',1,377959,'https://www.mercadolibre.com.co/up/MCOU5369294460'],
+   ['Protecciones','Caja Mini Pragma 6 circuitos',1,33997,'https://www.mercadolibre.com.co/up/MCOU2431205824'],
+   ['Protecciones','Selector bypass 1-0-2 de 63 A',1,94900,'https://www.mercadolibre.com.co/up/MCOU3906744705'],
+   ['Protecciones','Breaker Schneider iC60 1 polo 40 A',2,106080,'https://www.mercadolibre.com.co/p/MCO72764009'],
+   ['Protecciones','DPS VCP tipo 2, 40 kA, 120 V',1,93029,'https://www.mercadolibre.com.co/p/MCO77095172'],
+   ['Herramientas','Ponchadora MC4 + 14 pares de conectores',1,162200,'https://www.mercadolibre.com.co/up/MCOU6013084541'],
+   ['Herramientas','Pinza amperimétrica UNI-T UT204+',1,289900,'https://www.mercadolibre.com.co/p/MCO15532755'],
+   ['Herramientas','Sikaflex-1A Plus 300 ml',2,125200,'https://www.mercadolibre.com.co/p/MCO51164660']];
+  const tb=document.getElementById('shop'); let last='', tot=0;
+  items.forEach(r=>{
+    if(r[0]!==last){const tr=document.createElement('tr');tr.innerHTML='<td colspan="4" class="cat">'+r[0]+'</td>';tb.appendChild(tr);last=r[0];}
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td>'+r[1]+'</td><td class="num">'+r[2]+'</td><td class="num">'+fmt(r[3])+'</td><td><a href="'+r[4]+'" target="_blank" rel="noopener">Ver</a></td>';
+    tb.appendChild(tr); tot+=r[3];});
+  const tr=document.createElement('tr');tr.className='total';tr.innerHTML='<td>Subtotal Mercado Libre</td><td></td><td class="num">'+fmt(tot)+'</td><td></td>';tb.appendChild(tr);
+
+  const split=[['Batería',5.031,'var(--batt)'],['Paneles',3.167,'var(--sun)'],['Inversor',2.62,'var(--ac)'],
+    ['Estructura',1.522,'var(--grid)'],['Protecciones y cable',0.994,'var(--warn)'],['Herramientas',0.577,'var(--muted)'],
+    ['Ferretería',0.425,'var(--line)'],['Mano de obra',0.65,'var(--ink)']];
+  const sum=split.reduce((a,b)=>a+b[1],0), s=document.getElementById('chSplit');
+  let xx=0; const W=900;
+  split.forEach(r=>{const w=r[1]/sum*W;
+    el(s,'rect',{x:xx,y:8,width:Math.max(0,w-2),height:54,style:'fill:'+r[2]});
+    if(w>70)el(s,'text',{x:xx+8,y:40,style:'fill:var(--surface);font-weight:600;font-size:13px'},fmt(r[1],1)+' M');
+    xx+=w;});
+  document.getElementById('splitLegend').innerHTML=split.map(r=>'<span><i style="background:'+r[2]+'"></i>'+r[0]+' · '+fmt(r[1],2)+' M</span>').join('');
+})();
+})();
+</script>
+
+</body>
+</html>
